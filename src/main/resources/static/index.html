@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaTrade — Premium Stock Trading Simulator</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-panel main-header">
+            <div class="header-logo">
+                <span class="logo-icon">▲</span>
+                <h1>AlphaTrade</h1>
+                <span class="badge live-badge">
+                    <span class="pulse-dot"></span> LIVE SIMULATION
+                </span>
+            </div>
+            
+            <div class="header-stats">
+                <div class="stat-card">
+                    <span class="stat-label">Net Worth</span>
+                    <span id="net-worth" class="stat-value">$10,000.00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Available Cash</span>
+                    <span id="cash-balance" class="stat-value highlight">$10,000.00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Return</span>
+                    <span id="total-return" class="stat-value neutral">$0.00 (0.00%)</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Side: Market Watchlist & Active Stock Trading -->
+            <section class="dashboard-left">
+                <!-- Market Watchlist -->
+                <div class="glass-panel section-panel">
+                    <div class="panel-header">
+                        <h2>Market Watchlist</h2>
+                        <span class="header-desc">Click a stock to analyze & trade</span>
+                    </div>
+                    <div class="market-grid" id="market-watchlist">
+                        <!-- Dynamic Stock Cards go here -->
+                        <div class="loading-state">Loading market data...</div>
+                    </div>
+                </div>
+
+                <!-- Stock Detail & Trade Terminal -->
+                <div class="glass-panel section-panel trade-terminal-panel" id="trade-terminal-container">
+                    <div class="trade-terminal-header">
+                        <div>
+                            <span id="selected-stock-symbol" class="selected-ticker">AAPL</span>
+                            <span id="selected-stock-name" class="selected-name">Apple Inc.</span>
+                        </div>
+                        <div class="selected-price-block">
+                            <span id="selected-stock-price" class="selected-price">$175.50</span>
+                            <span id="selected-stock-change" class="selected-change green">+1.24%</span>
+                        </div>
+                    </div>
+
+                    <div class="trade-terminal-body">
+                        <!-- Chart Area -->
+                        <div class="chart-container">
+                            <canvas id="stockChart"></canvas>
+                        </div>
+
+                        <!-- Trade Interface -->
+                        <div class="trade-form">
+                            <h3>Execute Order</h3>
+                            
+                            <div class="trade-type-selector">
+                                <button type="button" id="btn-buy-type" class="type-btn active buy" onclick="setTradeAction('BUY')">BUY</button>
+                                <button type="button" id="btn-sell-type" class="type-btn sell" onclick="setTradeAction('SELL')">SELL</button>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="trade-quantity">Quantity (Shares)</label>
+                                <div class="quantity-input-container">
+                                    <button type="button" class="qty-adjust" onclick="adjustQty(-1)">-</button>
+                                    <input type="number" id="trade-quantity" value="1" min="1" step="1" oninput="calculateEstimate()">
+                                    <button type="button" class="qty-adjust" onclick="adjustQty(1)">+</button>
+                                </div>
+                                <div class="quick-qty-buttons">
+                                    <button type="button" class="quick-qty" onclick="setQuickQty(5)">5</button>
+                                    <button type="button" class="quick-qty" onclick="setQuickQty(10)">10</button>
+                                    <button type="button" class="quick-qty" onclick="setQuickQty(50)">50</button>
+                                    <button type="button" class="quick-qty" id="btn-max-qty" onclick="setMaxQty()">MAX</button>
+                                </div>
+                            </div>
+
+                            <div class="estimated-cost-block">
+                                <div class="est-row">
+                                    <span>Price per Share:</span>
+                                    <span id="est-share-price" class="val">$175.50</span>
+                                </div>
+                                <div class="est-row total-row">
+                                    <span id="est-type-label">Estimated Cost:</span>
+                                    <span id="est-total-cost" class="val highlight">$175.50</span>
+                                </div>
+                            </div>
+
+                            <button type="button" id="btn-execute-trade" class="execute-btn buy" onclick="submitTrade()">Submit BUY Order</button>
+                            
+                            <div id="trade-message" class="message-banner hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: User Portfolio holdings, Allocations & Logs -->
+            <section class="dashboard-right">
+                
+                <!-- Portfolio Holdings -->
+                <div class="glass-panel section-panel">
+                    <div class="panel-header">
+                        <h2>Your Portfolio Holdings</h2>
+                    </div>
+                    <div class="holdings-list-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Qty</th>
+                                    <th>Avg Price</th>
+                                    <th>Current Price</th>
+                                    <th>Total Value</th>
+                                    <th>Return</th>
+                                </tr>
+                            </thead>
+                            <tbody id="holdings-table-body">
+                                <tr>
+                                    <td colspan="6" class="empty-table-state">No stocks in portfolio yet. Buy some stocks to start tracking performance!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Portfolio Allocation Doughnut Chart -->
+                <div class="glass-panel section-panel allocation-panel">
+                    <div class="panel-header">
+                        <h2>Asset Allocation</h2>
+                    </div>
+                    <div class="allocation-chart-container">
+                        <canvas id="allocationChart"></canvas>
+                        <div id="allocation-empty" class="allocation-empty-overlay">No assets to display</div>
+                    </div>
+                </div>
+
+                <!-- Transaction Logs -->
+                <div class="glass-panel section-panel transactions-panel">
+                    <div class="panel-header">
+                        <h2>Transaction History</h2>
+                    </div>
+                    <div class="transactions-list" id="transactions-log">
+                        <!-- Dynamic logs go here -->
+                        <div class="empty-state">No transaction logs available</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer / Reset Control -->
+        <footer class="main-footer">
+            <div class="footer-left">
+                <p>© 2026 AlphaTrade Stock Simulator. Built with Java Spring Boot.</p>
+            </div>
+            <div class="footer-right">
+                <button type="button" class="reset-portfolio-btn" onclick="confirmReset()">
+                    <span class="icon">↻</span> Reset Portfolio
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="reset-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <h3>Reset Portfolio?</h3>
+            <p>This will erase all transaction history, clear your holdings, and reset your cash balance back to $10,000.00. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn cancel" onclick="closeResetModal()">Cancel</button>
+                <button type="button" class="modal-btn confirm" onclick="resetPortfolio()">Confirm Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
